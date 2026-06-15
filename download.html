@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FileDrop - Download</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
+body{background:#f0f0f0;min-height:100vh;}
+.nav{background:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;}
+.logo{font-size:20px;font-weight:700;color:#1565c0;display:flex;align-items:center;gap:8px;text-decoration:none;}
+.nav-right{display:flex;gap:8px;}
+.btn-su{background:#1565c0;color:#fff;border:none;padding:8px 16px;border-radius:3px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-li{background:#fff;color:#1565c0;border:1.5px solid #1565c0;padding:7px 16px;border-radius:3px;font-size:13px;font-weight:700;cursor:pointer;}
+.main{max-width:480px;margin:0 auto;padding:18px 12px;}
+.dl-btn{background:#1565c0;border-radius:4px;display:flex;align-items:center;width:100%;margin-bottom:10px;cursor:pointer;border:none;text-decoration:none;}
+.dl-btn:hover{background:#0d47a1;}
+.dl-icon{background:#1976d2;padding:12px 14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dl-text{flex:1;text-align:left;padding:12px 10px;}
+.dl-name{color:#fff;font-size:15px;font-weight:700;word-break:break-all;}
+.dl-size{color:#90caf9;font-size:12px;margin-top:3px;}
+.dl-arrow{padding-right:14px;}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.action-card{background:#fff;border:1px solid #ddd;border-radius:4px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;}
+.action-card:hover{background:#f5f5f5;}
+.action-card svg{width:24px;height:24px;}
+.action-card span{font-size:12px;color:#555;text-align:center;}
+.map-card{background:#fff;border:1px solid #ddd;border-radius:4px;overflow:hidden;margin-bottom:10px;}
+.map-label{font-size:11px;color:#fff;background:#666;display:inline-block;padding:3px 9px;margin:8px 8px 4px;border-radius:2px;}
+.map-wrap{padding:0 8px 8px;}
+.map-wrap svg{display:block;width:100%;border-radius:3px;}
+.upload-info{display:flex;align-items:center;gap:10px;padding:9px 10px 11px;border-top:1px solid #eee;}
+.flag-id{width:28px;height:18px;background:#cc0001;border-radius:2px;flex-shrink:0;}
+.upload-info span{font-size:12px;color:#666;}
+.toast{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:22px;font-size:13px;z-index:999;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="/">
+    <svg width="28" height="28" viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="20" ry="20" fill="#1565c0"/><path d="M10 28 Q14 12 20 20 Q26 28 30 12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+    FileDrop
+  </a>
+  <div class="nav-right">
+    <button class="btn-su" onclick="location.href='/'">SIGN UP</button>
+    <button class="btn-li" onclick="location.href='/'">LOG IN</button>
+  </div>
+</nav>
+
+<div class="main">
+
+  <a class="dl-btn" id="dlBtn" href="#" onclick="startDownload(event)">
+    <div class="dl-icon">
+      <svg width="36" height="44" viewBox="0 0 36 44" fill="none">
+        <rect x="1" y="1" width="28" height="40" rx="3" fill="#fff" stroke="#ddd"/>
+        <path d="M21 1 L21 10 L30 10" fill="#bbb"/>
+        <rect x="5" y="18" width="18" height="2" rx="1" fill="#bbb"/>
+        <rect x="5" y="23" width="14" height="2" rx="1" fill="#bbb"/>
+        <rect x="5" y="28" width="10" height="2" rx="1" fill="#bbb"/>
+      </svg>
+    </div>
+    <div class="dl-text">
+      <div class="dl-name" id="fileName">Memuat...</div>
+      <div class="dl-size" id="fileSize"></div>
+    </div>
+    <div class="dl-arrow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+        <path d="M12 4v12M6 14l6 6 6-6"/><path d="M4 20h16"/>
+      </svg>
+    </div>
+  </a>
+
+  <div class="action-row">
+    <div class="action-card" onclick="copyLink()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round">
+        <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
+      </svg>
+      <span>Copy for messenger</span>
+    </div>
+    <div class="action-card" onclick="shareOptions()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+      </svg>
+      <span>Share options</span>
+    </div>
+    <div class="action-card" onclick="postFB()">
+      <svg viewBox="0 0 24 24" fill="#3b5998" stroke="none">
+        <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
+      </svg>
+      <span>Post to Facebook</span>
+    </div>
+    <div class="action-card" onclick="showToast('Login dulu untuk menyimpan!')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="16"/>
+        <line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      <span>Save to My Files</span>
+    </div>
+  </div>
+
+  <div class="map-card">
+    <span class="map-label">Upload region:</span>
+    <div class="map-wrap">
+      <svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="170" fill="#5b9bd5"/>
+        <path d="M30,55 L48,50 L58,60 L55,78 L38,82 L25,70 Z" fill="#7cbf7c"/>
+        <path d="M55,60 L82,55 L95,65 L92,85 L75,92 L58,85 L52,72 Z" fill="#7cbf7c"/>
+        <path d="M28,82 L55,78 L62,95 L55,112 L38,118 L22,105 Z" fill="#7cbf7c"/>
+        <path d="M58,85 L75,92 L78,112 L65,125 L50,120 L45,105 Z" fill="#7cbf7c"/>
+        <path d="M118,35 L140,32 L148,45 L142,62 L125,65 L115,52 Z" fill="#7cbf7c"/>
+        <path d="M118,65 L142,62 L148,80 L140,98 L122,100 L112,85 Z" fill="#7cbf7c"/>
+        <path d="M118,100 L140,98 L145,118 L135,132 L118,130 L110,115 Z" fill="#7cbf7c"/>
+        <path d="M148,32 L185,28 L200,42 L195,62 L175,68 L152,60 L145,45 Z" fill="#e88080"/>
+        <path d="M200,42 L240,38 L258,52 L252,72 L228,80 L205,72 L195,58 Z" fill="#e88080"/>
+        <path d="M258,52 L288,58 L298,72 L290,90 L268,95 L250,85 L248,68 Z" fill="#e88080"/>
+        <path d="M152,60 L175,68 L178,88 L162,100 L145,95 L140,78 Z" fill="#e88080"/>
+        <path d="M178,68 L205,72 L210,92 L195,105 L175,100 L172,85 Z" fill="#e88080"/>
+        <path d="M205,72 L228,80 L232,100 L215,112 L198,108 L195,90 Z" fill="#e88080"/>
+        <path d="M228,80 L252,85 L255,105 L238,118 L220,112 L218,95 Z" fill="#e88080"/>
+        <path d="M245,118 L272,115 L282,130 L272,145 L248,142 Z" fill="#7cbf7c"/>
+        <circle cx="228" cy="100" r="6" fill="#cc0001" opacity="0.95"/>
+        <circle cx="228" cy="100" r="11" fill="none" stroke="#cc0001" stroke-width="2" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="upload-info">
+      <div class="flag-id"></div>
+      <span id="uploadDate">This file was uploaded from Indonesia on June 15, 2026 at 7:24 AM</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var uuid = window.location.pathname.split('/f/')[1];
+var fileData = null;
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.style.display='none'; }, 2500);
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+function formatDate(str) {
+  var d = new Date(str);
+  return 'This file was uploaded from Indonesia on ' + d.toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'}) + ' at ' + d.toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit'});
+}
+
+// Load info file
+fetch('/api/file/' + uuid).then(r=>r.json()).then(d=>{
+  if (!d.ok) { document.getElementById('fileName').textContent = 'File tidak ditemukan!'; return; }
+  fileData = d;
+  document.getElementById('fileName').textContent = d.name;
+  document.getElementById('fileSize').textContent = 'Download (' + formatSize(d.size) + ')';
+  document.getElementById('uploadDate').textContent = formatDate(d.uploaded_at);
+  document.title = d.name + ' - FileDrop';
+});
+
+function startDownload(e) {
+  e.preventDefault();
+  if (!fileData) return;
+  showToast('Memulai download...');
+  window.location.href = '/api/download/' + uuid;
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(function(){
+    showToast('Link disalin!');
+  });
+}
+
+function shareOptions() {
+  if (navigator.share) {
+    navigator.share({ title: fileData ? fileData.name : 'FileDrop', url: window.location.href });
+  } else {
+    copyLink();
+  }
+}
+
+function postFB() {
+  window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), '_blank');
+}
+</script>
+</body>
+</html>

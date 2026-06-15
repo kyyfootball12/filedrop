@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FileDrop - Free File Sharing</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
+body{background:#f0f0f0;min-height:100vh;}
+.nav{background:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;}
+.logo{font-size:20px;font-weight:700;color:#1565c0;display:flex;align-items:center;gap:8px;text-decoration:none;}
+.nav-right{display:flex;gap:8px;align-items:center;}
+#userInfo{font-size:13px;color:#1565c0;font-weight:700;}
+.btn-su{background:#1565c0;color:#fff;border:none;padding:8px 16px;border-radius:3px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-li{background:#fff;color:#1565c0;border:1.5px solid #1565c0;padding:7px 16px;border-radius:3px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-lo{background:#e53935;color:#fff;border:none;padding:8px 16px;border-radius:3px;font-size:13px;font-weight:700;cursor:pointer;display:none;}
+.main{max-width:480px;margin:0 auto;padding:18px 12px;}
+.upload-area{background:#fff;border:2px dashed #1565c0;border-radius:8px;padding:36px 20px;text-align:center;cursor:pointer;margin-bottom:16px;transition:background .2s;}
+.upload-area:hover{background:#e3f2fd;}
+.upload-area input{display:none;}
+.upload-icon{font-size:48px;margin-bottom:10px;}
+.upload-area p{color:#555;font-size:14px;}
+.upload-area strong{color:#1565c0;}
+.progress-wrap{display:none;margin-bottom:16px;}
+.progress-bar{height:8px;background:#e0e0e0;border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;background:#1565c0;width:0%;transition:width .3s;}
+.progress-text{font-size:12px;color:#666;margin-top:4px;text-align:center;}
+.result-box{display:none;background:#fff;border:1px solid #ddd;border-radius:6px;padding:16px;margin-bottom:16px;}
+.result-box h3{font-size:14px;color:#333;margin-bottom:10px;}
+.link-row{display:flex;gap:8px;}
+.link-input{flex:1;padding:9px;border:1px solid #ddd;border-radius:4px;font-size:13px;color:#1565c0;}
+.btn-copy{background:#1565c0;color:#fff;border:none;padding:9px 14px;border-radius:4px;font-size:13px;cursor:pointer;white-space:nowrap;}
+.my-files{background:#fff;border:1px solid #ddd;border-radius:6px;padding:16px;margin-bottom:16px;display:none;}
+.my-files h3{font-size:14px;color:#333;margin-bottom:12px;}
+.file-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px;}
+.file-item:last-child{border-bottom:none;}
+.file-item-name{color:#333;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px;}
+.file-item-size{color:#888;font-size:11px;margin-right:8px;white-space:nowrap;}
+.btn-del{background:#e53935;color:#fff;border:none;padding:4px 10px;border-radius:3px;font-size:11px;cursor:pointer;}
+.btn-share{background:#1565c0;color:#fff;border:none;padding:4px 10px;border-radius:3px;font-size:11px;cursor:pointer;margin-right:4px;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:6px;padding:24px 20px;width:90%;max-width:340px;}
+.modal h3{font-size:16px;margin-bottom:16px;color:#333;}
+.modal input{width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:13px;margin-bottom:10px;}
+.modal-btns{display:flex;gap:8px;margin-top:4px;}
+.modal-btns button{flex:1;padding:10px;border-radius:4px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-cancel{background:#fff;border:1px solid #ccc;color:#555;}
+.btn-ok{background:#1565c0;border:none;color:#fff;}
+.toast{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:22px;font-size:13px;z-index:999;white-space:nowrap;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="/">
+    <svg width="28" height="28" viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="20" ry="20" fill="#1565c0"/><path d="M10 28 Q14 12 20 20 Q26 28 30 12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+    FileDrop
+  </a>
+  <div class="nav-right">
+    <span id="userInfo"></span>
+    <button class="btn-su" id="btnSignup" onclick="openModal('signup')">SIGN UP</button>
+    <button class="btn-li" id="btnLogin" onclick="openModal('login')">LOG IN</button>
+    <button class="btn-lo" id="btnLogout" onclick="logout()">LOG OUT</button>
+  </div>
+</nav>
+
+<div class="main">
+
+  <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+    <input type="file" id="fileInput" onchange="handleFile(this.files[0])">
+    <div class="upload-icon">📁</div>
+    <p><strong>Klik atau drag & drop file di sini</strong></p>
+    <p style="margin-top:6px;font-size:12px;">Maksimal 500MB per file</p>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">Mengupload...</div>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <h3>✅ Upload berhasil! Bagikan link ini:</h3>
+    <div class="link-row">
+      <input class="link-input" id="resultLink" readonly>
+      <button class="btn-copy" onclick="copyResultLink()">Salin</button>
+    </div>
+  </div>
+
+  <div class="my-files" id="myFiles">
+    <h3>📂 File saya</h3>
+    <div id="fileList"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="modalBg" onclick="closeBg(event)">
+  <div class="modal">
+    <h3 id="modalTitle">Log In</h3>
+    <div id="usernameField" style="display:none">
+      <input type="text" id="mUsername" placeholder="Username">
+    </div>
+    <input type="email" id="mEmail" placeholder="Email">
+    <input type="password" id="mPass" placeholder="Password">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-ok" id="modalOkBtn" onclick="submitModal()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var modalMode = 'login';
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.style.display='none'; }, 2500);
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+// Cek login saat load
+window.onload = function() {
+  fetch('/api/me').then(r=>r.json()).then(d=>{
+    if (d.ok) setLoggedIn(d.username);
+  });
+};
+
+function setLoggedIn(username) {
+  document.getElementById('userInfo').textContent = 'Halo, ' + username + '!';
+  document.getElementById('btnSignup').style.display = 'none';
+  document.getElementById('btnLogin').style.display = 'none';
+  document.getElementById('btnLogout').style.display = 'inline-block';
+  loadMyFiles();
+}
+
+function setLoggedOut() {
+  document.getElementById('userInfo').textContent = '';
+  document.getElementById('btnSignup').style.display = 'inline-block';
+  document.getElementById('btnLogin').style.display = 'inline-block';
+  document.getElementById('btnLogout').style.display = 'none';
+  document.getElementById('myFiles').style.display = 'none';
+}
+
+function logout() {
+  fetch('/api/logout', {method:'POST'}).then(()=>{ setLoggedOut(); showToast('Berhasil logout!'); });
+}
+
+// UPLOAD
+function handleDrop(e) {
+  e.preventDefault();
+  var file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+}
+
+function handleFile(file) {
+  if (!file) return;
+  var formData = new FormData();
+  formData.append('file', file);
+
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('resultBox').style.display = 'none';
+
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/upload');
+
+  xhr.upload.onprogress = function(e) {
+    if (e.lengthComputable) {
+      var pct = Math.round(e.loaded / e.total * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressText').textContent = 'Mengupload... ' + pct + '%';
+    }
+  };
+
+  xhr.onload = function() {
+    var data = JSON.parse(xhr.responseText);
+    document.getElementById('progressWrap').style.display = 'none';
+    if (data.ok) {
+      var link = window.location.origin + data.link;
+      document.getElementById('resultLink').value = link;
+      document.getElementById('resultBox').style.display = 'block';
+      showToast('Upload berhasil!');
+      loadMyFiles();
+    } else {
+      showToast(data.msg || 'Upload gagal!');
+    }
+  };
+
+  xhr.onerror = function() {
+    document.getElementById('progressWrap').style.display = 'none';
+    showToast('Upload gagal, coba lagi!');
+  };
+
+  xhr.send(formData);
+}
+
+function copyResultLink() {
+  var input = document.getElementById('resultLink');
+  navigator.clipboard.writeText(input.value).then(function(){
+    showToast('Link disalin!');
+  });
+}
+
+// MY FILES
+function loadMyFiles() {
+  fetch('/api/my-files').then(r=>r.json()).then(d=>{
+    if (!d.ok) return;
+    var box = document.getElementById('myFiles');
+    var list = document.getElementById('fileList');
+    if (d.files.length === 0) {
+      list.innerHTML = '<p style="font-size:13px;color:#888;">Belum ada file yang diupload.</p>';
+    } else {
+      list.innerHTML = d.files.map(function(f){
+        var link = window.location.origin + '/f/' + f.uuid;
+        return '<div class="file-item">' +
+          '<span class="file-item-name" title="'+f.original_name+'">'+f.original_name+'</span>' +
+          '<span class="file-item-size">'+formatSize(f.size)+'</span>' +
+          '<button class="btn-share" onclick="copyLink(\''+link+'\')">Salin</button>' +
+          '<button class="btn-del" onclick="deleteFile(\''+f.uuid+'\')">Hapus</button>' +
+        '</div>';
+      }).join('');
+    }
+    box.style.display = 'block';
+  });
+}
+
+function copyLink(link) {
+  navigator.clipboard.writeText(link).then(function(){ showToast('Link disalin!'); });
+}
+
+function deleteFile(uuid) {
+  if (!confirm('Hapus file ini?')) return;
+  fetch('/api/file/'+uuid, {method:'DELETE'}).then(r=>r.json()).then(d=>{
+    showToast(d.msg);
+    if (d.ok) loadMyFiles();
+  });
+}
+
+// MODAL
+function openModal(mode) {
+  modalMode = mode;
+  document.getElementById('modalTitle').textContent = mode === 'signup' ? 'Sign Up' : 'Log In';
+  document.getElementById('modalOkBtn').textContent = mode === 'signup' ? 'Daftar' : 'Masuk';
+  document.getElementById('usernameField').style.display = mode === 'signup' ? 'block' : 'none';
+  document.getElementById('mEmail').value = '';
+  document.getElementById('mPass').value = '';
+  document.getElementById('mUsername').value = '';
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+function closeBg(e) { if (e.target === document.getElementById('modalBg')) closeModal(); }
+
+function submitModal() {
+  var email = document.getElementById('mEmail').value;
+  var pass = document.getElementById('mPass').value;
+  var url = modalMode === 'signup' ? '/api/register' : '/api/login';
+  var body = { email, password: pass };
+  if (modalMode === 'signup') body.username = document.getElementById('mUsername').value;
+
+  fetch(url, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  }).then(r=>r.json()).then(d=>{
+    if (d.ok) {
+      closeModal();
+      showToast(d.msg);
+      setLoggedIn(d.username);
+    } else {
+      showToast(d.msg);
+    }
+  });
+}
+</script>
+</body>
+</html>
